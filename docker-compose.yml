@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: echo_admin
+      POSTGRES_PASSWORD: echo_password
+      POSTGRES_DB: echo_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    restart: always
+    ports:
+      - "6379:6379"
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://echo_admin:echo_password@db:5432/echo_db
+      - REDIS_URL=redis://redis:6379/0
+      # Webhooks will require an external URL (e.g. ngrok or deployed domain)
+      # - WEBHOOK_URL=https://your-domain.com
+    env_file:
+      - .env
+    depends_on:
+      - db
+      - redis
+    volumes:
+      - ./app:/app/app
+      - mem0_data:/app/mem0_data
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: celery -A app.core.celery_app worker --loglevel=info --beat
+    restart: always
+    environment:
+      - DATABASE_URL=postgresql://echo_admin:echo_password@db:5432/echo_db
+      - REDIS_URL=redis://redis:6379/0
+    env_file:
+      - .env
+    depends_on:
+      - db
+      - redis
+    volumes:
+      - ./app:/app/app
+      - mem0_data:/app/mem0_data
+
+volumes:
+  postgres_data:
+  mem0_data:

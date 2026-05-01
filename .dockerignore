@@ -1,0 +1,16 @@
+venv/
+.venv/
+frontend/
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.db
+db.sqlite3
+echo.db
+api_logs.txt
+container_pip_list.txt
+.git/
+.vscode/
+temp_audio/

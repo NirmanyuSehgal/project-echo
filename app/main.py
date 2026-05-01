@@ -49,7 +49,8 @@ app.add_middleware(
 app.include_router(auth_router, prefix="/api")
 
 # Protected Routes (Require Login)
-app.include_router(bot_router, dependencies=[Depends(get_current_user)])
+# The bot router must be public so Telegram servers can hit the webhook endpoint
+app.include_router(bot_router)
 
 @app.get("/", dependencies=[Depends(get_current_user)])
 async def root():

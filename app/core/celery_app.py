@@ -5,6 +5,10 @@ from celery.schedules import crontab
 # Get Redis URL from environment or default to local
 REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
 
+# Celery requires explicit SSL cert config for rediss:// URLs
+if REDIS_URL.startswith("rediss://") and "ssl_cert_reqs" not in REDIS_URL:
+    REDIS_URL += "?ssl_cert_reqs=CERT_NONE"
+
 celery_app = Celery(
     "echo_tasks",
     broker=REDIS_URL,

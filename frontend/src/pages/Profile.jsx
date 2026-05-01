@@ -20,7 +20,7 @@ const Profile = () => {
     // The deep link URL that will trigger the bot's /start <token> command
     // In a real production app, you would use a secure, one-time or salted token here.
     // For this prototype, we pass the user's ID so the bot knows who just connected.
-    const botDeepLink = `https://t.me/AIEchoBot?start=user_${user?.id}`;
+    const botDeepLink = `https://t.me/Echo_frienddd_bot?start=user_${user?.id}`;
 
     return (
         <div className="min-h-screen bg-neutral-900 px-4 py-12 flex flex-col relative overflow-hidden">

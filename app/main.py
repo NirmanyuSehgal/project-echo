@@ -26,10 +26,19 @@ Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Project Echo", lifespan=lifespan)
 
-# Setup CORS to allow Vite dev server
+from app.core.config import settings
+
+origins = [
+    "http://localhost:5173",
+    "https://localhost:5173",
+]
+if settings.frontend_url:
+    origins.append(settings.frontend_url)
+
+# Setup CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "https://localhost:5173"], # Vite dev server
+    allow_origins=origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
